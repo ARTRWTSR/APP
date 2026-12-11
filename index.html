@@ -11,6 +11,24 @@
 .monthline button:first-child{float:right}.monthline button:last-child{float:left}.monthline strong{display:inline-block;padding-top:5px}
 .below h3{float:right}.below span{float:left}.rowitem>div{display:inline-block;vertical-align:middle;width:70%}.rowitem>.amount{float:left}
 .btnrow .btn{margin-left:5px}
+/* Compact single-screen layout for 240x320 Samsung Young / Android 4.1 */
+html,body{height:100%;overflow-x:hidden}body{font-size:12px;background:#eef2f0}
+.top{padding:6px 9px 7px;border-radius:0 0 10px 10px;box-shadow:none}
+.topline{height:28px}.brand{display:inline-block}.logo{width:27px;height:27px;border-radius:8px;font-size:16px;margin-left:4px}.brand h1{font-size:14px;margin:0}.brand small{font-size:9px}.dots{font-size:20px;padding:0 5px}
+.monthline{margin-top:5px;height:25px}.monthline strong{font-size:13px;padding-top:3px}.monthline button{padding:2px 10px;border-radius:7px;font-size:15px}
+.wrap{padding:5px 7px;max-width:none}
+.switch{padding:2px;margin:0 0 5px;border-radius:7px}.switch button{padding:5px 3px;font-size:11px;border-radius:6px}
+.stats{display:block;margin:0 0 5px;font-size:0}.stat{width:32%;padding:5px 4px;margin-left:1%;border-radius:7px;font-size:11px;box-shadow:none}.stat small{font-size:9px;margin-bottom:2px}.stat b{font-size:13px}
+.calendar{padding:4px 3px;border-radius:8px;box-shadow:none}.week,.days{display:block;text-align:right;font-size:0;white-space:normal}.week span,.day{display:inline-block;width:13.55%;margin:0 .25% 2px;vertical-align:top;text-align:center;font-size:10px}.week span{padding:2px 0;font-size:9px}.day{height:25px;min-height:25px;padding:2px 0;border-radius:4px;background:#f4f7f5}.day.empty{height:25px;background:transparent}.num{font-size:10px}.heb{font-size:7px;margin-top:0}.marks{font-size:6px;margin-top:0}
+.below{display:block;margin:5px 2px 3px;height:16px}.below h3{font-size:12px;margin:0;float:right}.below span{font-size:9px;float:left}
+.panel{padding:5px 7px;border-radius:8px;margin-bottom:5px;box-shadow:none}.rowitem{padding:4px 0;font-size:10px}.rowitem small{font-size:8px}.amount{font-size:11px}
+#transactions{max-height:45px;overflow-y:auto}.emptymsg{padding:7px;font-size:9px}#transactions .rowitem{padding:3px 0}#transactions .rowitem small{display:none}
+.bigtotal{font-size:13px!important}.pill{font-size:8px;padding:2px 4px}#addTithe{padding:4px 7px;font-size:9px;margin-top:3px!important}
+.nav{display:block;margin:5px 0 45px;font-size:0}.nav button{display:inline-block;width:24%;margin-left:1%;padding:5px 1px;border-radius:7px;font-size:9px}.nav i{font-size:13px;margin-bottom:1px}
+.fab{bottom:7px;left:7px;padding:8px 12px;font-size:11px;border-radius:20px}
+.modal{align-items:flex-end}.sheet{padding:12px;max-height:88%;border-radius:13px 13px 0 0}.sheet h2{font-size:16px;margin-bottom:8px}.field{margin:6px 0}.field label{font-size:11px;margin-bottom:3px}.field input,.field select,.field textarea{padding:8px;font-size:13px}.btn{padding:7px 9px;font-size:11px}
+@media(min-height:430px){.day{height:34px;min-height:34px}.day.empty{height:34px}.calendar{padding:6px}.week span{padding:4px 0}.wrap{padding:7px}.top{padding:8px 10px}}
+@media(min-width:400px){.wrap{max-width:760px;margin:auto}.day{height:42px;min-height:42px}.day.empty{height:42px}}
 </style></head><body>
 <header class="top"><div class="topline"><div class="brand"><div class="logo">₪</div><div><h1>חשבון הבית</h1><small>ניהול פשוט ונוח של כספי הבית</small></div></div><button class="dots" id="menuBtn">⋮</button></div><div class="monthline"><button id="prev">‹</button><strong id="monthTitle"></strong><button id="next">›</button></div>
 <div class="menu" id="menu"><button id="exportBtn">ייצוא גיבוי לקובץ</button><button id="importBtn">שחזור מקובץ גיבוי</button><button id="csvBtn">ייצוא תנועות לאקסל (CSV)</button><button id="settingsBtn">הגדרות</button><input id="fileInput" type="file" accept=".json,application/json" class="hidden"></div></header>
