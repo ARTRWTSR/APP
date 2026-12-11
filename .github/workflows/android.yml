@@ -24,6 +24,16 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '7.5'
+      - name: Validate embedded JavaScript
+        run: |
+          python3 - <<'PY'
+          import re
+          html = open('app/src/main/assets/index.html', encoding='utf-8').read()
+          scripts = re.findall(r'<script>(.*?)</script>', html, re.S)
+          assert scripts, 'No application script found'
+          open('/tmp/app.js', 'w', encoding='utf-8').write(scripts[-1])
+          PY
+          node --check /tmp/app.js
       - name: Build APK
         run: gradle assembleDebug --no-daemon
       - name: Upload APK
