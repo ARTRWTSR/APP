@@ -29,6 +29,13 @@ html,body{height:100%;overflow-x:hidden}body{font-size:12px;background:#eef2f0}
 .modal{align-items:flex-end}.sheet{padding:12px;max-height:88%;border-radius:13px 13px 0 0}.sheet h2{font-size:16px;margin-bottom:8px}.field{margin:6px 0}.field label{font-size:11px;margin-bottom:3px}.field input,.field select,.field textarea{padding:8px;font-size:13px}.btn{padding:7px 9px;font-size:11px}
 @media(min-height:430px){.day{height:34px;min-height:34px}.day.empty{height:34px}.calendar{padding:6px}.week span{padding:4px 0}.wrap{padding:7px}.top{padding:8px 10px}}
 @media(min-width:400px){.wrap{max-width:760px;margin:auto}.day{height:42px;min-height:42px}.day.empty{height:42px}}
+
+/* Android 4.1 WebView has no modern flexbox: use block/inline-block */
+.switch{display:block;font-size:0}.switch button{display:inline-block;width:49%;vertical-align:middle}
+.modal{display:none;position:fixed;top:0;right:0;bottom:0;left:0}.modal.show{display:block}
+.sheet{position:absolute;bottom:0;left:0;right:0;width:100%;overflow-y:auto}
+.check{display:block}.check input{display:inline-block;vertical-align:middle}
+.btnrow{display:block}.btnrow .btn{display:inline-block}
 </style></head><body>
 <header class="top"><div class="topline"><div class="brand"><div class="logo">₪</div><div><h1>חשבון הבית</h1><small>ניהול פשוט ונוח של כספי הבית</small></div></div><button class="dots" id="menuBtn">⋮</button></div><div class="monthline"><button id="prev">‹</button><strong id="monthTitle"></strong><button id="next">›</button></div>
 <div class="menu" id="menu"><button id="exportBtn">ייצוא גיבוי לקובץ</button><button id="importBtn">שחזור מקובץ גיבוי</button><button id="csvBtn">ייצוא תנועות לאקסל (CSV)</button><button id="settingsBtn">הגדרות</button><input id="fileInput" type="file" accept=".json,application/json" class="hidden"></div></header>
