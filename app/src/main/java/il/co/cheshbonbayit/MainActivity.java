@@ -43,7 +43,7 @@ import java.util.HashMap;
 import java.util.TimeZone;
 
 public class MainActivity extends Activity {
-    private static final String PREFS = "home_budget_v3";
+    private static final String PREFS = "home_budget_v2";
     private static final int RESTORE_REQUEST = 501;
 
     private final ArrayList<Entry> entries = new ArrayList<Entry>();
@@ -251,11 +251,14 @@ public class MainActivity extends Activity {
         LinearLayout stats = row();
         stats.addView(statCard("הכנסות", monthIncome(), green), weighted(dp(38)));
         LinearLayout.LayoutParams statP = weighted(dp(38));
-        statP.leftMargin = dp(3);
+        statP.leftMargin = dp(2);
         stats.addView(statCard("הוצאות", monthExpense(), red), statP);
         LinearLayout.LayoutParams statP2 = weighted(dp(38));
-        statP2.leftMargin = dp(3);
+        statP2.leftMargin = dp(2);
         stats.addView(statCard("יתרה", monthIncome() - monthExpense(), ink), statP2);
+        LinearLayout.LayoutParams statP3 = weighted(dp(38));
+        statP3.leftMargin = dp(2);
+        stats.addView(statCard("מעשרות נותר", monthTitheRemaining(), monthTitheRemaining() > 0 ? red : green), statP3);
         LinearLayout.LayoutParams statsP = new LinearLayout.LayoutParams(-1, dp(38));
         statsP.topMargin = dp(3);
         content.addView(stats, statsP);
@@ -1042,6 +1045,21 @@ public class MainActivity extends Activity {
         double s = 0;
         for (Entry e : monthEntries(monthStart)) if ("expense".equals(e.type)) s += e.amount;
         return s;
+    }
+
+    private double monthTitheRemaining() {
+        double due = 0;
+        double paid = 0;
+        for (Entry e : monthEntries(monthStart)) {
+            if ("income".equals(e.type)) {
+                due += e.amount * 0.10;
+                if (e.tithed) paid += e.amount * 0.10;
+            }
+        }
+        String key = monthKey(monthStart);
+        if (titheExtraByMonth.containsKey(key)) paid += titheExtraByMonth.get(key);
+        paid += legacyExtraTithe;
+        return Math.max(0, due - paid);
     }
 
     private double totalIncome() {
