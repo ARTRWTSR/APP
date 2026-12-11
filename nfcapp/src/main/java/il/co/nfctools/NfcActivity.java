@@ -5,124 +5,163 @@ import android.os.Bundle;
 import android.nfc.NfcAdapter;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.provider.Settings;
 import android.graphics.Typeface;
 import android.graphics.Color;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Button;
 
 public class NfcActivity extends Activity {
     private TextView status;
     private TextView detail;
-    private NfcAdapter adapter;
 
-    private int dp(float v) { return (int)(v * getResources().getDisplayMetrics().density + 0.5f); }
-
-    private TextView text(String value, int size, boolean bold) {
-        TextView t = new TextView(this);
-        t.setText(value);
-        t.setTextSize(size);
-        t.setTextColor(Color.rgb(35, 45, 60));
-        t.setGravity(Gravity.CENTER);
-        if (bold) t.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        t.setPadding(dp(8), dp(8), dp(8), dp(8));
-        return t;
+    private int dp(float value) {
+        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
     }
 
-    private Button button(String label, View.OnClickListener listener) {
-        Button b = new Button(this);
-        b.setText(label);
-        b.setTextSize(16);
-        b.setOnClickListener(listener);
-        return b;
+    private TextView makeText(String value, int size, boolean bold) {
+        TextView view = new TextView(this);
+        view.setText(value);
+        view.setTextSize(size);
+        view.setTextColor(Color.rgb(35, 45, 60));
+        view.setGravity(Gravity.CENTER);
+        if (bold) view.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        view.setPadding(dp(8), dp(8), dp(8), dp(8));
+        return view;
+    }
+
+    private Button makeButton(String label, final String action) {
+        Button button = new Button(this);
+        button.setText(label);
+        button.setTextSize(16);
+        button.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                openSettings(action);
+            }
+        });
+        return button;
     }
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
-        root.setPadding(dp(18), dp(24), dp(18), dp(18));
+        root.setPadding(dp(18), dp(20), dp(18), dp(20));
         root.setBackgroundColor(Color.rgb(244, 247, 251));
 
-        TextView title = text("כלי NFC", 26, true);
+        TextView title = makeText("כלי NFC", 26, true);
         root.addView(title, new LinearLayout.LayoutParams(-1, -2));
 
-        status = text("", 21, true);
-        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, -2);
-        sp.topMargin = dp(22);
-        root.addView(status, sp);
+        status = makeText("בודק את רכיב ה-NFC…", 21, true);
+        LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(-1, -2);
+        statusParams.topMargin = dp(18);
+        root.addView(status, statusParams);
 
-        detail = text("", 16, false);
-        LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(-1, -2);
-        dp.topMargin = dp(8);
-        root.addView(detail, dp);
+        detail = makeText("", 16, false);
+        LinearLayout.LayoutParams detailParams = new LinearLayout.LayoutParams(-1, -2);
+        detailParams.topMargin = dp(8);
+        root.addView(detail, detailParams);
 
-        Button settings = button("פתיחת הגדרות NFC", new View.OnClickListener() {
-            @Override public void onClick(View v) { openSettings("android.settings.NFC_SETTINGS"); }
+        Button settings = makeButton("פתיחת הגדרות NFC", "android.settings.NFC_SETTINGS");
+        LinearLayout.LayoutParams buttonParams = new LinearLayout.LayoutParams(-1, -2);
+        buttonParams.topMargin = dp(22);
+        root.addView(settings, buttonParams);
+
+        Button sharing = makeButton("הגדרות שיתוף NFC", "android.settings.NFCSHARING_SETTINGS");
+        LinearLayout.LayoutParams sharingParams = new LinearLayout.LayoutParams(-1, -2);
+        sharingParams.topMargin = dp(10);
+        root.addView(sharing, sharingParams);
+
+        Button refresh = new Button(this);
+        refresh.setText("בדיקה מחדש");
+        refresh.setTextSize(16);
+        refresh.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View view) {
+                refreshStatus();
+            }
         });
-        LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-1, -2);
-        bp.topMargin = dp(24);
-        root.addView(settings, bp);
+        LinearLayout.LayoutParams refreshParams = new LinearLayout.LayoutParams(-1, -2);
+        refreshParams.topMargin = dp(10);
+        root.addView(refresh, refreshParams);
 
-        Button beam = button("הגדרות שיתוף NFC", new View.OnClickListener() {
-            @Override public void onClick(View v) { openSettings("android.settings.NFCSHARING_SETTINGS"); }
-        });
-        LinearLayout.LayoutParams bp2 = new LinearLayout.LayoutParams(-1, -2);
-        bp2.topMargin = dp(10);
-        root.addView(beam, bp2);
+        TextView note = makeText(
+            "האפליקציה בודקת את רכיב ה-NFC ומפנה להגדרות המערכת. היא אינה יכולה להפעיל NFC בכוח. אם אין במכשיר רכיב NFC, אפליקציה לא תוכל להוסיף אותו.",
+            14, false
+        );
+        LinearLayout.LayoutParams noteParams = new LinearLayout.LayoutParams(-1, -2);
+        noteParams.topMargin = dp(22);
+        root.addView(note, noteParams);
 
-        Button refresh = button("בדיקה מחדש", new View.OnClickListener() {
-            @Override public void onClick(View v) { refreshStatus(); }
-        });
-        LinearLayout.LayoutParams bp3 = new LinearLayout.LayoutParams(-1, -2);
-        bp3.topMargin = dp(10);
-        root.addView(refresh, bp3);
-
-        TextView note = text("האפליקציה אינה משנה הגדרות מערכת ללא הרשאה. אם המכשיר אינו כולל שבב NFC, התקנת אפליקציה לא תוסיף לו את החומרה.", 14, false);
-        LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-1, -2);
-        np.topMargin = dp(26);
-        root.addView(note, np);
-
-        setContentView(root);
+        scroll.addView(root);
+        setContentView(scroll);
         refreshStatus();
     }
 
     private void openSettings(String action) {
         try {
-            Intent i = new Intent(action);
-            if (i.resolveActivity(getPackageManager()) != null) startActivity(i);
-            else {
-                status.setText("מסך ההגדרות אינו זמין");
-                detail.setText("בגרסת התוכנה המותקנת אין מסך הגדרות NFC נגיש.");
+            Intent intent = new Intent(action);
+            if (intent.resolveActivity(getPackageManager()) != null) {
+                startActivity(intent);
+                return;
             }
+        } catch (Exception ignored) {
+            // Try the general wireless settings screen below.
+        }
+
+        try {
+            Intent fallback = new Intent(Settings.ACTION_WIRELESS_SETTINGS);
+            startActivity(fallback);
         } catch (Exception e) {
-            status.setText("לא ניתן לפתוח את ההגדרות");
-            detail.setText("אפשר לבדוק את אפשרויות החיבור דרך הגדרות המכשיר.");
+            if (status != null) status.setText("לא ניתן לפתוח את ההגדרות");
+            if (detail != null) detail.setText("פתח ידנית: הגדרות המכשיר > חיבורים / רשתות אלחוטיות.");
         }
     }
 
     private void refreshStatus() {
-        boolean feature = getPackageManager().hasSystemFeature(PackageManager.FEATURE_NFC);
-        adapter = NfcAdapter.getDefaultAdapter(this);
-        if (!feature || adapter == null) {
-            status.setText("לא זוהה רכיב NFC");
-            detail.setText("בדגם GT-S6310 הרגיל לא קיים NFC לפי מפרטי הדגם. בדוק אם מספר הדגם שלך מסתיים באות N: GT-S6310N.");
-            return;
-        }
-        if (adapter.isEnabled()) {
-            status.setText("NFC קיים ופועל");
-            detail.setText("רכיב ה-NFC זוהה והוא מופעל במכשיר.");
-        } else {
-            status.setText("NFC קיים אך כבוי");
-            detail.setText("לחץ על פתיחת הגדרות NFC והפעל אותו במסך המערכת.");
+        if (status == null || detail == null) return;
+
+        try {
+            boolean hasFeature = getPackageManager().hasSystemFeature(PackageManager.FEATURE_NFC);
+            if (!hasFeature) {
+                status.setText("לא זוהה רכיב NFC");
+                detail.setText("המערכת אינה מדווחת על חומרת NFC במכשיר.");
+                return;
+            }
+
+            NfcAdapter adapter = NfcAdapter.getDefaultAdapter(this);
+            if (adapter == null) {
+                status.setText("רכיב NFC אינו זמין");
+                detail.setText("המכשיר מדווח על NFC, אך מערכת ההפעלה לא החזירה מתאם NFC.");
+                return;
+            }
+
+            if (adapter.isEnabled()) {
+                status.setText("NFC קיים ופועל");
+                detail.setText("רכיב ה-NFC זוהה והוא מופעל במכשיר.");
+            } else {
+                status.setText("NFC קיים אך כבוי");
+                detail.setText("פתח את הגדרות NFC והפעל את הרכיב.");
+            }
+        } catch (SecurityException e) {
+            status.setText("חסרה הרשאת NFC");
+            detail.setText("התקן את הגרסה המעודכנת של האפליקציה. היא כוללת את הרשאת NFC הנדרשת.");
+        } catch (RuntimeException e) {
+            status.setText("בדיקת NFC נכשלה");
+            detail.setText("לא ניתן לקרוא את מצב ה-NFC במערכת הזו. אפשר לנסות לפתוח את הגדרות המערכת.");
         }
     }
 
     @Override protected void onResume() {
         super.onResume();
-        if (status != null) refreshStatus();
+        refreshStatus();
     }
 }
