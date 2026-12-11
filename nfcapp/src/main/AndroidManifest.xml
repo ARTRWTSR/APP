@@ -1,7 +1,18 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="il.co.nfctools">
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="il.co.nfctools">
+
+    <uses-permission android:name="android.permission.NFC" />
     <uses-feature android:name="android.hardware.nfc" android:required="false" />
-    <application android:allowBackup="false" android:label="כלי NFC" android:theme="@android:style/Theme.Holo.Light.NoActionBar">
-        <activity android:name=".NfcActivity" android:screenOrientation="portrait" android:exported="true">
+
+    <application
+        android:allowBackup="false"
+        android:label="כלי NFC"
+        android:theme="@android:style/Theme.Holo.Light.NoActionBar">
+        <activity
+            android:name=".NfcActivity"
+            android:screenOrientation="portrait"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
