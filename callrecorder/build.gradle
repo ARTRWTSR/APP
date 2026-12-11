@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'il.co.callrecorder'
+    compileSdk 33
+
+    defaultConfig {
+        applicationId 'il.co.callrecorder'
+        minSdk 16
+        targetSdk 16
+        versionCode 1
+        versionName '1.0.0-system'
+    }
+}

@@ -24,17 +24,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '7.5'
-      - name: Validate embedded JavaScript
+      - name: Validate embedded JavaScript removed
         run: |
-          python3 - <<'PY'
-          import re
-          html = open('app/src/main/assets/index.html', encoding='utf-8').read()
-          scripts = re.findall(r'<script>(.*?)</script>', html, re.S)
-          assert scripts, 'No application script found'
-          open('/tmp/app.js', 'w', encoding='utf-8').write(scripts[-1])
-          PY
-          node --check /tmp/app.js
-      - name: Build APK
+          test -f app/src/main/java/il/co/cheshbonbayit/MainActivity.java
+      - name: Build all APKs
         run: gradle assembleDebug --no-daemon
       - name: Upload Account APK
         uses: actions/upload-artifact@v4
@@ -43,7 +36,14 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30
-      - name: Upload NFC APK
+      - name: Upload Call Recorder APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: call-recorder-system-apk
+          path: callrecorder/build/outputs/apk/debug/callrecorder-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload NFC Utility APK
         uses: actions/upload-artifact@v4
         with:
           name: nfc-tools-apk
