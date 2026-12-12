@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Android APKs
 on:
   push:
     branches: [ main ]
@@ -24,9 +24,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '7.5'
-      - name: Validate embedded JavaScript removed
+      - name: Validate offline chat source
         run: |
-          test -f app/src/main/java/il/co/cheshbonbayit/MainActivity.java
+          test -f offlinechat/src/main/java/il/co/offlinechat/ChatActivity.java
+          ! grep -q 'android.permission.INTERNET' offlinechat/src/main/AndroidManifest.xml
       - name: Build all APKs
         run: gradle assembleDebug --no-daemon
       - name: Upload Account APK
@@ -48,5 +49,12 @@ jobs:
         with:
           name: nfc-tools-apk
           path: nfcapp/build/outputs/apk/debug/nfcapp-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload Offline AI Chat APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: offline-ai-chat-apk
+          path: offlinechat/build/outputs/apk/debug/offlinechat-debug.apk
           if-no-files-found: error
           retention-days: 30

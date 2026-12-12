@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'il.co.offlinechat'
+    compileSdk 33
+
+    defaultConfig {
+        applicationId 'il.co.offlinechat'
+        minSdk 16
+        targetSdk 16
+        versionCode 1
+        versionName '1.0.0'
+    }
+}
